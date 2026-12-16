@@ -15,6 +15,10 @@
   <img src="./docs/img/banner.png" alt="dudu: new machine, same setup. Back up your whole dev setup in one command, restore it in another. Free, for macOS, Linux and Windows" width="790" />
 </p>
 
+<p align="center">
+  <img src="./docs/img/demo.gif" alt="dudu backup on the old Mac, then dudu restore on a new one: Homebrew apps, dotfiles, npm and pipx packages and VS Code extensions come back" width="790" />
+</p>
+
 ## Features
 
 - **Everything you installed from the terminal**: Homebrew, apt/dnf/pacman, Node versions, global npm/pnpm/yarn/bun packages, pyenv/pipx/uv, gems, cargo, go tools, VS Code and Cursor extensions
