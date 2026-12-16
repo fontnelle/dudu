@@ -27,7 +27,7 @@ doctor_vault() {
 # The dudu command a new terminal runs: this one, another one, or none.
 doctor_command() {
   local found
-  found=$(type -P dudu 2>/dev/null)
+  found=$(type -P dudu 2>/dev/null) || found=""
   if [ -z "$found" ]; then
     doctor_row warn "$(t "Command")" "$(t "the dudu command is not in the PATH: install it again (see %s)" "$DUDU_HOMEPAGE")"
   elif [ "$found" -ef "$DUDU_ROOT/dudu" ]; then

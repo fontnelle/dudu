@@ -6,7 +6,7 @@
 # is this dudu's. -ef compares the files themselves, whatever symlinks lead to them.
 uninstall_commands() {
   local f found
-  found=$(type -P dudu 2>/dev/null)
+  found=$(type -P dudu 2>/dev/null) || found=""
   for f in "$HOME/bin/dudu" "$HOME/.local/bin/dudu" /usr/local/bin/dudu ${found:+"$found"}; do
     [ -L "$f" ] || continue
     [ "$f" -ef "$DUDU_ROOT/dudu" ] && rm -f "$f"
