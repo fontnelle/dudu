@@ -57,9 +57,15 @@ dudu outdated        # atualizações do brew, npm, pip, gems, Node LTS... e atu
 dudu secrets         # chaves nos seus arquivos de config, e como movê-las para ~/.secrets
 dudu schedule on     # um backup por dia (12:30, ou: dudu schedule on 08:00)
 dudu config          # destinos, idioma, criptografia, agendamento
+dudu doctor          # confere se o dudu tem o que precisa, e diz o que fazer se não tiver
+dudu uninstall       # remove o dudu (os seus backups ficam)
 ```
 
 Todos os comandos aceitam `--dry-run` e `--only brew,node,...`. O `restore` também aceita `--from <máquina>` (backup de outro computador), `--file <pasta>` (backup copiado à mão) e `--yes`. Com `--debug`, cada passo vai para `~/.cache/dudu/dudu.log` (precisa de bash 4.1+).
+
+**Se algo não funcionar**, rode `dudu doctor`: ele confere as ferramentas que o dudu usa, os seus gerenciadores de pacotes, o comando `dudu` no PATH, o terminal, onde fica a senha de backup (o Chaveiro do macOS, o Secret Service ou um arquivo), os seus destinos e o agendamento, e diz em palavras simples o que fazer com cada um.
+
+**Para desinstalar**, use `dudu uninstall`: ele remove o comando e o backup agendado, pergunta antes de apagar as suas configurações e a senha guardada (`--purge` apaga sem perguntar) e nunca mexe nos seus backups. Se foi instalado pelo Homebrew, termine com `brew uninstall dudu`. As linhas do dudu que ficarem no seu `.zshrc` ou `.bashrc` (autocompletar, destaque) são listadas para você tirar.
 
 ## Tudo atualizado
 

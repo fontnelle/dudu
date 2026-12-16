@@ -3,7 +3,7 @@
 # Enable with: eval "$(dudu completion highlight)"   (in ~/.zshrc)
 
 typeset -ga _dudu_commands _dudu_args_config _dudu_args_completion
-_dudu_commands=(backup restore status outdated secrets schedule config settings update completion help version)
+_dudu_commands=(backup restore status outdated secrets schedule config settings doctor update uninstall completion help version)
 _dudu_args_config=(show set)
 _dudu_args_completion=(zsh bash highlight)
 
