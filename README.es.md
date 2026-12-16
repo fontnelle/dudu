@@ -12,10 +12,6 @@
 </div>
 
 <p align="center">
-  <img src="./docs/img/banner.png" alt="dudu: máquina nueva, mismo entorno. Respalda todo tu entorno de desarrollo con un comando y recupéralo con otro. Gratis, para macOS, Linux y Windows" width="790" />
-</p>
-
-<p align="center">
   <img src="./docs/img/demo.gif" alt="dudu backup en el Mac anterior y luego dudu restore en uno nuevo: vuelven las apps de Homebrew, los dotfiles, los paquetes npm y pipx y las extensiones de VS Code" width="790" />
 </p>
 
