@@ -7,8 +7,14 @@ load helpers
 
 setup() {
   load_dudu
+  # install.sh links the command there; Git Bash without Developer Mode copies instead, and
+  # what Windows does is in windows.bats.
+  ln -s "$DUDU_ROOT/dudu" "$BATS_TEST_TMPDIR/link" 2>/dev/null
+  [ -L "$BATS_TEST_TMPDIR/link" ] || skip "no symlinks here"
   # Linux, with no Secret Service: a password goes to a file.
   is_macos() { return 1; }
+  is_linux() { return 0; }
+  is_windows() { return 1; }
   secret-tool() { return 1; }
   unset DBUS_SESSION_BUS_ADDRESS
   update_available() { return 1; }

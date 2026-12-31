@@ -6,6 +6,10 @@ config_pick_destination() {
   local d i=0 chosen=""
   CL_KIND=(); CL_LABEL=(); CL_DETAIL=(); CL_ON=(); CL_LOCKED=(); CL_DEST=()
   for d in $DUDU_DESTINATIONS; do
+    # Apple Notes only exists on a Mac: on Windows it is not even a greyed-out row.
+    if is_windows && [ "$d" = notes ]; then continue; fi
+    # OneDrive comes with Windows; elsewhere it is only offered when its folder is there.
+    if [ "$d" = onedrive ] && ! is_windows && ! onedrive_available; then continue; fi
     CL_KIND[i]=i
     CL_LABEL[i]=$(dest_label "$d")
     CL_DEST[i]=$d
@@ -48,7 +52,7 @@ config_pick_destination() {
     while :; do
       printf '%s ' "$(t "Local folder: where on this computer to keep backups (Enter = %s):" "$(tilde "${DUDU_PATH:-$HOME/dudu-backups}")")"
       IFS= read -r path || path=""
-      path=$(expand_home "$(printf '%s' "$path" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')")
+      path=$(folder_path_normalize "$path")
       path=${path:-${DUDU_PATH:-$HOME/dudu-backups}}
       if problem=$(folder_path_error "$path"); then
         step_row fail "$(t "Local folder")" "$problem"
@@ -200,7 +204,7 @@ config_menu() {
   while true; do
     config_load
     if tm=$(schedule_time) && [ -n "$tm" ]; then sched=$(t "daily at %s" "$tm"); else sched=$(t "off"); fi
-    if [ "$DUDU_ENCRYPT" = on ]; then enc=$(t "on, with a password"); else enc=$(t "off"); fi
+    if [ "$DUDU_ENCRYPT" = on ]; then enc=$(t "on, with a password"); else enc=$(t "off, no password"); fi
     local MENU_FOOTER MENU_HOTKEYS=""
     MENU_FOOTER="↑↓  |  Enter  |  $(t "Q Back")"
     menu_select config_header \
@@ -245,7 +249,7 @@ cmd_config() {
           DUDU_DESTINATION=$3 ;;
         path|gdrive_path)
           local value problem
-          value=$(expand_home "$3")
+          value=$(folder_path_normalize "$3")
           if problem=$(folder_path_error "$value"); then die "$problem"; fi
           if [ "$2" = path ]; then DUDU_PATH=$value; else DUDU_GDRIVE_PATH=$value; fi ;;
         include) DUDU_INCLUDE=$3 ;;

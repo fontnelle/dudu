@@ -71,6 +71,31 @@ doctor_unix() {
   fi
 }
 
+doctor_windows() {
+  local pms="" p
+  for p in winget scoop choco; do has "$p" && pms="$pms, $p"; done
+  if [ -n "$pms" ]; then doctor_row ok "$(t "Packages")" "${pms#, }"
+  else doctor_row warn "$(t "Packages")" "$(t "no winget, scoop or Chocolatey: winget comes with App Installer, in the Microsoft Store")"; fi
+
+  if win_is_admin; then doctor_row ok "$(t "Administrator")" "$(t "yes")"
+  else doctor_row skip "$(t "Administrator")" "$(t "no (only Chocolatey needs it)")"; fi
+
+  if [ -f "$DUDU_ROOT/dudu.cmd" ] && MSYS_NO_PATHCONV=1 cmd.exe /c where dudu.cmd >/dev/null 2>&1; then
+    doctor_row ok "PowerShell, cmd" "$(t "the dudu command is in the PATH")"
+  else
+    doctor_row warn "PowerShell, cmd" "$(t "the dudu command is not in the PATH: run the installer again (see %s)" "$DUDU_HOMEPAGE")"
+  fi
+
+  if legacy_console; then
+    doctor_row warn "$(t "Terminal")" "$(t "the old Windows console: some symbols may show as boxes. Use Windows Terminal, or dudu from the Start menu")"
+  else
+    doctor_row ok "$(t "Terminal")" "${WT_SESSION:+Windows Terminal}${TERM_PROGRAM:-}"
+  fi
+
+  if [ "$(doctor_vault)" = keychain ]; then doctor_row ok "$(t "Password store")" "$(t "Windows Credential Manager")"
+  else doctor_row warn "$(t "Password store")" "$(t "the Windows Credential Manager does not answer: a backup password would be kept in a file")"; fi
+}
+
 doctor_destinations() {
   local d root
   if [ -z "$DUDU_DESTINATION" ]; then
@@ -101,16 +126,17 @@ cmd_doctor() {
   doctor_row ok "$(t "System")" "$(os_pretty) · bash ${BASH_VERSION%%(*}"
   for tool in curl tar openssl awk; do has "$tool" || missing="$missing, $tool"; done
   if [ -z "$missing" ]; then doctor_row ok "$(t "Tools")" "curl, tar, openssl"
+  elif is_windows; then doctor_row fail "$(t "Tools")" "$(t "missing: %s. Install Git for Windows again, it brings them" "${missing#, }")"
   else doctor_row fail "$(t "Tools")" "$(t "missing: %s" "${missing#, }")"; fi
 
-  doctor_unix
+  if is_windows; then doctor_windows; else doctor_unix; fi
   doctor_destinations
 
   if [ "$DUDU_ENCRYPT" = on ]; then
     if [ -n "$(crypto_stored_password)" ]; then doctor_row ok "$(t "Encryption")" "$(t "on, password stored")"
     else doctor_row warn "$(t "Encryption")" "$(t "on, but no password is stored: scheduled backups cannot run")"; fi
   else
-    doctor_row skip "$(t "Encryption")" "$(t "off")"
+    doctor_row skip "$(t "Encryption")" "$(t "off, no password")"
   fi
   if tm=$(schedule_time) && [ -n "$tm" ]; then doctor_row ok "$(t "Schedule")" "$(t "daily at %s" "$tm")"
   else doctor_row skip "$(t "Schedule")" "$(t "off (turn it on with %s)" "dudu schedule on")"; fi

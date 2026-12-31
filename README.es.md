@@ -1,11 +1,11 @@
-<p align="right"><b>macOS · Linux</b> · <a href="https://github.com/fontnelle/dudu/tree/windows">Windows</a></p>
+<p align="right"><b>macOS · Linux</b> · <a href="docs/windows.es.md">Windows</a></p>
 
 <div align="center">
   <h1>dudu</h1>
-  <p><b>Respalda todo tu entorno de desarrollo con un comando y recupéralo en una máquina nueva con otro. Paquetes, runtimes, dotfiles y terminal, en macOS y Linux.</b></p>
+  <p><b>Respalda todo tu entorno de desarrollo con un comando y recupéralo en una máquina nueva con otro. Paquetes, runtimes, dotfiles y terminal, en macOS, Linux y Windows.</b></p>
   <p><a href="README.md">English</a> · <a href="README.pt-BR.md">Português</a> · Español</p>
   <a href="https://github.com/fontnelle/dudu/stargazers"><img src="https://img.shields.io/github/stars/fontnelle/dudu?style=flat-square" alt="Estrellas"></a>
-  <a href="https://github.com/fontnelle/dudu/releases"><img src="https://img.shields.io/github/v/release/fontnelle/dudu?label=version&style=flat-square" alt="Versión"></a>
+  <a href="https://github.com/fontnelle/dudu/releases"><img src="https://img.shields.io/github/v/release/fontnelle/dudu?filter=v*&label=version&style=flat-square" alt="Versión"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="Licencia"></a>
   <a href="https://github.com/fontnelle/dudu/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fontnelle/dudu/ci.yml?branch=main&label=tests&style=flat-square" alt="Pruebas"></a>
   <a href="#primeros-pasos"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey?style=flat-square" alt="Plataforma"></a>
@@ -30,7 +30,7 @@
 
 ## Primeros pasos
 
-**¿En Windows?** dudu para Windows está en la [rama `windows`](https://github.com/fontnelle/dudu/tree/windows), con su propio instalador para PowerShell.
+**¿En Windows?** Pega esto en PowerShell: `irm https://raw.githubusercontent.com/fontnelle/dudu/main/install.ps1 | iex`. La [guía de Windows](docs/windows.es.md) tiene el instalador de doble clic, scoop y lo que cambia allí.
 
 **Instalar con Homebrew**
 
@@ -246,7 +246,9 @@ make check     # shellcheck + bats + catálogos de traducción
 make install   # enlaza este checkout como ~/.local/bin/dudu
 ```
 
-El código debe correr en bash 3.2 (el de macOS): sin arrays asociativos, sin `mapfile`, sin `${var,,}`, y `${VAR}` antes de cualquier carácter no ASCII. Los mensajes se escriben en inglés como `t "text %s" "$value"` (o `tn` para plurales) y se traducen en `lib/i18n/pt-BR.sh` y `lib/i18n/es.sh`; `make check` falla cuando falta un mensaje en un catálogo. El CI corre las pruebas en macOS, bash 3.2, Ubuntu, Fedora y Arch.
+El código debe correr en bash 3.2 (el de macOS): sin arrays asociativos, sin `mapfile`, sin `${var,,}`, y `${VAR}` antes de cualquier carácter no ASCII. Los mensajes se escriben en inglés como `t "text %s" "$value"` (o `tn` para plurales) y se traducen en `lib/i18n/pt-BR.sh` y `lib/i18n/es.sh`; `make check` falla cuando falta un mensaje en un catálogo. El CI corre las pruebas en macOS, bash 3.2, Ubuntu, Fedora, Arch y Git Bash en Windows.
+
+El código es uno solo para los tres sistemas: lo propio de cada uno queda detrás de `is_macos`, `is_linux` o `is_windows` (`lib/core/platform.sh`), y `fake_windows` (`tests/helpers.bash`) corre las pruebas de Windows en cualquier sistema. Una etiqueta `vX.Y.Z` publica la versión para macOS y Linux y, como `win-vX.Y.Z`, para Windows.
 
 ## Licencia
 

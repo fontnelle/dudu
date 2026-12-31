@@ -1,4 +1,7 @@
-VERSION := $(shell sed -n 's/^VERSION="\(.*\)"/\1/p' dudu)
+# Recipes need a POSIX shell: GNU make on Windows would otherwise use cmd.exe.
+SHELL := bash
+# No quotes in $(shell): GNU make on Windows hands them to the shell its own way.
+VERSION := $(subst ",,$(subst VERSION=,,$(shell grep -m1 VERSION= dudu)))
 SOURCES := dudu install.sh packaging/release-notes.sh $(wildcard lib/*/*.sh) $(wildcard bin/*.sh)
 
 .PHONY: lint test check dist install clean
@@ -16,6 +19,9 @@ lint:
 	bash tests/i18n_check.sh
 	@# The version in dudu has its release notes in CHANGELOG.md.
 	@packaging/release-notes.sh --title $(VERSION) >/dev/null
+	@packaging/release-notes.sh --windows --title $(VERSION) >/dev/null
+	@# Windows PowerShell 5.1 may read install.ps1 as ANSI: no UTF-8 byte that is a quote there.
+	@! perl -ne 'print "install.ps1:$$.: $$_" if /[\x91-\x94]/' install.ps1 | grep .
 	@# bash 3.2 reads "$VAR" followed by a UTF-8 byte as part of the name: write "${VAR}".
 	@! perl -ne 'print "$$ARGV:$$.: $$_" if /\$$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7F]/; close ARGV if eof' $(SOURCES) | grep .
 

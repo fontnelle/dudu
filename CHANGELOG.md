@@ -1,7 +1,9 @@
 # Changelog
 
 Each release on GitHub takes its notes from here: add a `## vX.Y.Z · Title` section before tagging.
-The install commands and the changelog link are added by the release workflow.
+The install commands and the changelog link are added by the release workflow, which publishes
+the version for macOS and Linux (`vX.Y.Z`) and for Windows (`win-vX.Y.Z`). The Windows versions
+before that are in [`CHANGELOG.windows.md`](CHANGELOG.windows.md).
 
 ## v0.5.3 · Backups from Windows
 
