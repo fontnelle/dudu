@@ -196,6 +196,8 @@ JSON
 }
 
 @test "restore of a Windows backup lists winget and scoop as Windows only" {
+  # This one runs dudu itself, without the stand-ins above: on Windows the backup is its own.
+  case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) skip "a Windows backup is native here" ;; esac
   windows_bundle
   run "$DUDU_ROOT/dudu" restore --file "$W" --dry-run -y
   [ "$status" -eq 0 ]
