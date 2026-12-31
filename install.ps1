@@ -2,7 +2,7 @@
 #   irm https://raw.githubusercontent.com/fontnelle/dudu/main/install.ps1 | iex
 # dudu runs in Git Bash: this installs Git for Windows when it is missing, installs dudu with
 # install.sh, adds the dudu command to PowerShell and cmd, and a dudu entry to the Start menu.
-# A version or the development branch: $env:DUDU_VERSION = "0.2.0" (or "main") first.
+# A version or the development branch: $env:DUDU_VERSION = "0.6.0" (or "main") first.
 # A copy of dudu already on this computer: $env:DUDU_SOURCE = "C:\path\to\dudu" first.
 #
 # Keep this file free of the letters whose UTF-8 bytes Windows PowerShell 5.1 reads as quotes

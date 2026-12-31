@@ -35,7 +35,7 @@ dudu is written in bash, so on Windows it runs in **Git Bash** (part of Git for 
 
 **The easy way: download and double-click**
 
-1. Download [`dudu-setup.cmd`](https://github.com/fontnelle/dudu/releases/download/win-v0.2.0/dudu-setup.cmd).
+1. Download [`dudu-setup.cmd`](https://github.com/fontnelle/dudu/releases/latest/download/dudu-setup.cmd).
 2. Double-click it. Windows may say the file came from the internet: choose **More info › Run anyway** (or **Run**).
 3. When it finishes, open the **Start menu** and click **dudu**. The menu works with the arrow keys and Enter, nothing to type.
 
@@ -60,7 +60,7 @@ scoop install dudu
 curl -fsSL https://raw.githubusercontent.com/fontnelle/dudu/main/install.sh | bash
 ```
 
-Every way verifies the release against its `SHA256SUMS`. A version: `$env:DUDU_VERSION = "0.2.0"` before `install.ps1`, or `| bash -s -- 0.2.0`.
+Every way verifies the release against its `SHA256SUMS`. A version: `$env:DUDU_VERSION = "0.6.0"` before `install.ps1`, or `| bash -s -- 0.6.0`.
 
 **Use it**
 
