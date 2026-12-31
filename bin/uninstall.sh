@@ -2,14 +2,42 @@
 # dudu uninstall [-y] [--purge]: removes dudu from this computer. Backups are never touched.
 # --purge also deletes dudu's settings and the stored backup password.
 
+# The Start menu entry and the PATH entries install.ps1 made (also the folder 0.1 used).
+uninstall_windows_bits() {
+  has powershell.exe || return 0
+  DUDU_LIB=$(win_path "$DUDU_ROOT") powershell.exe -NoProfile -NonInteractive -Command '
+    $menu = [Environment]::GetFolderPath("Programs")
+    if (-not $menu) { $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs" }
+    Remove-Item (Join-Path $menu "dudu.lnk") -ErrorAction SilentlyContinue
+    $old = Join-Path $env:LOCALAPPDATA "dudu"
+    $drop = @($env:DUDU_LIB, (Join-Path $old "bin")) | ForEach-Object { $_.TrimEnd("\") }
+    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Environment", $true)
+    $raw = [string]$key.GetValue("Path", "", "DoNotExpandEnvironmentNames")
+    if ($raw) {
+      $kind = $key.GetValueKind("Path")
+      $new = (@($raw -split ";" | Where-Object { $_ -and ($drop -notcontains $_.TrimEnd("\")) }) -join ";")
+      if ($new -ne $raw) {
+        $key.SetValue("Path", $new, $kind)
+        [Environment]::SetEnvironmentVariable("DUDU_PATH_REFRESH", $null, "User")
+      }
+    }
+    if (Test-Path (Join-Path $old "bin\dudu.cmd")) { Remove-Item -Recurse -Force $old -ErrorAction SilentlyContinue }
+  ' >/dev/null 2>&1
+  return 0
+}
+
 # The dudu command that install.sh (or make install) linked into a bin folder: only when it
 # is this dudu's. -ef compares the files themselves, whatever symlinks lead to them.
 uninstall_commands() {
   local f found
   found=$(type -P dudu 2>/dev/null) || found=""
   for f in "$HOME/bin/dudu" "$HOME/.local/bin/dudu" /usr/local/bin/dudu ${found:+"$found"}; do
-    [ -L "$f" ] || continue
-    [ "$f" -ef "$DUDU_ROOT/dudu" ] && rm -f "$f"
+    if [ -L "$f" ]; then
+      [ "$f" -ef "$DUDU_ROOT/dudu" ] && rm -f "$f"
+    # On Windows install.sh writes a small script there, not a link.
+    elif [ -f "$f" ] && grep -qF "exec \"$DUDU_ROOT/dudu\"" "$f" 2>/dev/null; then
+      rm -f "$f"
+    fi
   done
   return 0
 }
@@ -20,6 +48,14 @@ uninstall_program() {
   [ -f "$root/dudu" ] && [ -f "$root/lib/core/common.sh" ] || return 1
   case "$root" in "" | / | "$HOME") return 1 ;; esac
   cd / || return 1
+  if is_windows && has powershell.exe; then
+    # Once this dudu has ended: dudu.cmd is still being read by cmd, which complains when
+    # the file goes away under it, and Windows keeps the folder of a running program.
+    DUDU_LIB=$(win_path "$root") powershell.exe -NoProfile -NonInteractive -Command '
+      Start-Process -WindowStyle Hidden cmd.exe -ArgumentList ("/c ping -n 4 127.0.0.1 >nul & rmdir /s /q `"" + $env:DUDU_LIB + "`"")
+    ' >/dev/null 2>&1
+    return 0
+  fi
   rm -rf "$root" "$root.new" "$root.old" 2>/dev/null
   [ ! -e "$root" ]
 }
@@ -45,10 +81,12 @@ cmd_uninstall() {
   done
   config_load
   if installed_by_brew; then managed="brew uninstall dudu"
+  elif installed_by_scoop; then managed="scoop uninstall dudu"
   elif [ -d "$DUDU_ROOT/.git" ]; then managed=git; fi
 
   printf '%s%s%s\n' "$BOLD" "$(t "Uninstall dudu from this computer")" "$NC"
-  dim "  $(t "Removed: the dudu command and the daily backup schedule.")"
+  if is_windows; then dim "  $(t "Removed: the dudu command, its Start menu entry and the daily backup schedule.")"
+  else dim "  $(t "Removed: the dudu command and the daily backup schedule.")"; fi
   dim "  $(t "Kept: your backups, wherever they are.")"
   if [ -z "$yes" ]; then
     if [ ! -t 0 ]; then
@@ -62,6 +100,10 @@ cmd_uninstall() {
 
   schedule_off
   step_row ok "$(t "schedule")" "$(t "turned off")"
+  if is_windows; then
+    uninstall_windows_bits
+    step_row ok "$(t "Start menu")" "$(t "entry and PATH removed")"
+  fi
   if [ -n "$purge" ]; then
     crypto_forget_password
     rm -rf "$DUDU_CONFIG_DIR" "$DUDU_CACHE_DIR"

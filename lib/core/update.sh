@@ -23,9 +23,26 @@ version_gt() {
   }'
 }
 
+# Each version is released twice from the same commit: vX.Y.Z (macOS, Linux), which is the
+# repository's "latest", and win-vX.Y.Z (Windows).
+release_tag_prefix() { if is_windows; then echo win-v; else echo v; fi; }
+
+# The newest release for this system. The one for Windows is never marked "latest": it is the
+# first win-v tag in the release list (newest first).
 latest_version() {
-  curl -fsSL --max-time 5 "https://api.github.com/repos/$DUDU_REPO/releases/latest" 2>/dev/null |
-    sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([^"]*\)".*/\1/p' | head -1
+  if ! is_windows; then
+    curl -fsSL --max-time 5 "https://api.github.com/repos/$DUDU_REPO/releases/latest" 2>/dev/null |
+      release_tags | head -1
+    return
+  fi
+  curl -fsSL --max-time 5 "https://api.github.com/repos/$DUDU_REPO/releases?per_page=50" 2>/dev/null |
+    release_tags | head -1
+}
+
+# The versions of this system's tags in a release list, in its order.
+release_tags() {
+  sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' |
+    awk -v p="$(release_tag_prefix)" 'index($0, p) == 1 { print substr($0, length(p) + 1) }'
 }
 
 check_for_updates_bg() {
@@ -46,15 +63,24 @@ check_for_updates_bg() {
 # Homebrew keeps dudu in its Cellar and updates it itself.
 installed_by_brew() { case "$DUDU_ROOT" in */Cellar/dudu/*) return 0 ;; esac; return 1; }
 
-# Where dudu lives, by a path that survives updates: Homebrew's opt/ link, not the Cellar
-# folder of one version.
+# Scoop keeps each version in its own folder too, and updates dudu itself.
+installed_by_scoop() { case "$DUDU_ROOT" in */scoop/apps/dudu/*) return 0 ;; esac; return 1; }
+
+# Where dudu lives, by a path that survives updates: Homebrew's opt/ link or scoop's
+# "current", not the folder of one version.
 stable_root() {
-  if installed_by_brew; then printf '%s/opt/dudu/libexec' "${DUDU_ROOT%%/Cellar/dudu/*}"; else printf '%s' "$DUDU_ROOT"; fi
+  if installed_by_brew; then printf '%s/opt/dudu/libexec' "${DUDU_ROOT%%/Cellar/dudu/*}"
+  elif installed_by_scoop; then printf '%s/scoop/apps/dudu/current' "${DUDU_ROOT%%/scoop/apps/dudu/*}"
+  else printf '%s' "$DUDU_ROOT"; fi
 }
 
 # Homebrew reads a tap's new formulas at most once a day: "brew upgrade dudu" alone right
 # after a release says the old version is current. brew update only refreshes the lists.
-update_command() { if installed_by_brew; then printf 'brew update && brew upgrade dudu'; else printf 'dudu update'; fi; }
+update_command() {
+  if installed_by_brew; then printf 'brew update && brew upgrade dudu'
+  elif installed_by_scoop; then printf 'scoop update dudu'
+  else printf 'dudu update'; fi
+}
 
 update_notice() {
   [ -f "$DUDU_LATEST_CACHE" ] || return 0
@@ -115,6 +141,11 @@ cmd_update() {
     brew update --quiet && brew upgrade dudu
     return
   fi
+  if installed_by_scoop; then
+    step "$(t "dudu was installed with scoop, running %s" "$(update_command)")"
+    scoop update dudu
+    return
+  fi
   # A git checkout updates itself with git.
   if [ -d "$DUDU_ROOT/.git" ]; then
     step "$(t "dudu is a git checkout, pulling %s" "$DUDU_ROOT")"
@@ -132,11 +163,14 @@ cmd_update() {
     return 0
   fi
   bin_dir=$(dirname "$(command -v dudu 2>/dev/null || echo "$HOME/.local/bin/dudu")")
+  # From PowerShell or cmd (dudu.cmd) Git Bash's own ~/bin is not in PATH, and the folder dudu
+  # is installed in is never where its command goes.
+  if is_windows && { ! has dudu || [ "$bin_dir" = "$DUDU_ROOT" ]; }; then bin_dir="$HOME/bin"; fi
   step "$(t "Updating dudu %s → %s" "$VERSION" "$latest")"
   # The installer of that release (not main), downloaded whole before it runs.
   local installer
   installer=$(mktemp)
-  if ! curl -fsSL "https://raw.githubusercontent.com/$DUDU_REPO/v$latest/install.sh" -o "$installer"; then
+  if ! curl -fsSL "https://raw.githubusercontent.com/$DUDU_REPO/$(release_tag_prefix)$latest/install.sh" -o "$installer"; then
     rm -f "$installer"
     err "$(t "Could not download the installer of %s" "$latest")"
     return 1
@@ -151,15 +185,17 @@ cmd_completion() {
   case "${1:-}" in
     zsh) cat "$DUDU_ROOT/completions/_dudu" ;;
     bash) cat "$DUDU_ROOT/completions/dudu.bash" ;;
+    powershell) cat "$DUDU_ROOT/completions/dudu.ps1" ;;
     highlight)
       # --path: the file itself, to source from ~/.zshrc without starting dudu in every shell.
       if [ "${2:-}" = --path ]; then printf '%s\n' "$(stable_root)/completions/dudu.zsh"
       else cat "$DUDU_ROOT/completions/dudu.zsh"; fi ;;
     *)
-      printf '%s: dudu completion zsh|bash|highlight\n' "$(t "Usage")"
+      printf '%s: dudu completion zsh|bash|powershell|highlight\n' "$(t "Usage")"
       echo
       echo "  zsh:  dudu completion zsh > \"\${fpath[1]}/_dudu\""
       echo "  bash: echo 'eval \"\$(dudu completion bash)\"' >> ~/.bashrc"
+      echo "  PowerShell: Add-Content \$PROFILE 'dudu completion powershell | Out-String | Invoke-Expression'"
       echo "  highlight (zsh): echo \"source \$(dudu completion highlight --path)\" >> ~/.zshrc"
       return 1
       ;;

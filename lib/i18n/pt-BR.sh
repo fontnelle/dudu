@@ -323,6 +323,7 @@ i18n_catalog_pt_BR() {
     "now loads %s") I18N_MSG="agora carrega %s" ;;
     "npm tokens become %s in ~/.npmrc, which npm reads from your shell.") I18N_MSG="Os tokens do npm viram %s no ~/.npmrc, que o npm lê do seu shell." ;;
     "off") I18N_MSG="desligado" ;;
+    "off, no password") I18N_MSG="desligada, sem senha" ;;
     "off, turn on with: dudu config set encrypt on") I18N_MSG="desligada, ligue com: dudu config set encrypt on" ;;
     "off, turn on with: dudu schedule on") I18N_MSG="desligado, ligue com: dudu schedule on" ;;
     "on, with a password") I18N_MSG="ligada, com senha" ;;
@@ -585,6 +586,33 @@ i18n_catalog_pt_BR() {
     "Remove these lines from your shell files, or each new terminal shows an error:") I18N_MSG="Tire estas linhas dos arquivos do seu shell, senão cada terminal novo mostra um erro:" ;;
     "Removed: the dudu command and the daily backup schedule.") I18N_MSG="Saem: o comando dudu e o agendamento do backup diário." ;;
     "the dudu command is not in the PATH: install it again (see %s)") I18N_MSG="o comando dudu não está no PATH: instale de novo (veja %s)" ;;
+    "%s (Windows only)") I18N_MSG="%s (só no Windows)" ;;
+    "Show in Explorer?") I18N_MSG="Mostrar no Explorador de Arquivos?" ;;
+    "Task Scheduler could not create the task %s") I18N_MSG="O Agendador de Tarefas não conseguiu criar a tarefa %s" ;;
+    "Install winget or scoop first, then run %s again") I18N_MSG="Instale o winget ou o scoop antes e rode %s de novo" ;;
+    "Made on %s: Homebrew apps become winget and scoop packages, what has no equivalent is listed before restoring") I18N_MSG="Feito no %s: os apps do Homebrew viram pacotes winget e scoop, o que não tem equivalente é listado antes de restaurar" ;;
+    "%s is not a full path: use one like %s") I18N_MSG="%s não é um caminho completo: use um como %s" ;;
+    "Chocolatey needs an administrator terminal: right-click the terminal icon, pick Run as administrator, then run %s") I18N_MSG="O Chocolatey precisa de um terminal de administrador: clique com o botão direito no ícone do terminal, escolha Executar como administrador e rode %s" ;;
+    "Node %s was installed system-wide (winget, scoop or choco cover it)") I18N_MSG="O Node %s foi instalado no sistema (o winget, o scoop ou o choco já cobrem)" ;;
+    "Oh My Zsh left out: there is no zsh on this machine") I18N_MSG="Oh My Zsh deixado de fora: não há zsh nesta máquina" ;;
+    "Some installers ask for permission in a Windows window: answer Yes there, it may open behind this one.") I18N_MSG="Alguns instaladores pedem permissão numa janela do Windows: responda Sim nela, ela pode abrir atrás desta." ;;
+    "The Windows Credential Manager did not take the password: it is kept in %s") I18N_MSG="O Gerenciador de Credenciais do Windows não aceitou a senha: ela fica em %s" ;;
+    "To have node in new terminals, add fnm to your profile: %s") I18N_MSG="Para ter o node em novos terminais, adicione o fnm ao seu perfil: %s" ;;
+    "globals of node %s go to the node in use here") I18N_MSG="os globais do node %s vão para o node em uso aqui" ;;
+    "pyenv is not installed, skipping Python versions") I18N_MSG="o pyenv não está instalado, pulando as versões do Python" ;;
+    "Administrator") I18N_MSG="Administrador" ;;
+    "Removed: the dudu command, its Start menu entry and the daily backup schedule.") I18N_MSG="Saem: o comando dudu, o atalho no Menu Iniciar e o agendamento do backup diário." ;;
+    "Start menu") I18N_MSG="Menu Iniciar" ;;
+    "Windows Credential Manager") I18N_MSG="Gerenciador de Credenciais do Windows" ;;
+    "dudu was installed with scoop, running %s") I18N_MSG="o dudu foi instalado com o scoop, rodando %s" ;;
+    "entry and PATH removed") I18N_MSG="atalho e PATH removidos" ;;
+    "missing: %s. Install Git for Windows again, it brings them") I18N_MSG="faltando: %s. Instale o Git for Windows de novo, ele traz essas ferramentas" ;;
+    "no (only Chocolatey needs it)") I18N_MSG="não (só o Chocolatey precisa)" ;;
+    "no winget, scoop or Chocolatey: winget comes with App Installer, in the Microsoft Store") I18N_MSG="sem winget, scoop nem Chocolatey: o winget vem com o Instalador de Aplicativo, na Microsoft Store" ;;
+    "the Windows Credential Manager does not answer: a backup password would be kept in a file") I18N_MSG="o Gerenciador de Credenciais do Windows não responde: a senha de backup ficaria num arquivo" ;;
+    "the dudu command is in the PATH") I18N_MSG="o comando dudu está no PATH" ;;
+    "the dudu command is not in the PATH: run the installer again (see %s)") I18N_MSG="o comando dudu não está no PATH: rode o instalador de novo (veja %s)" ;;
+    "the old Windows console: some symbols may show as boxes. Use Windows Terminal, or dudu from the Start menu") I18N_MSG="o console antigo do Windows: alguns símbolos podem aparecer como quadradinhos. Use o Windows Terminal, ou o dudu pelo Menu Iniciar" ;;
     *) return 1 ;;
   esac
 }

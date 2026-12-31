@@ -1,5 +1,8 @@
 name: Release
 
+# A vX.Y.Z tag publishes the version twice, from the same commit: vX.Y.Z for macOS and Linux,
+# marked "latest", and win-vX.Y.Z for Windows (this workflow makes that tag). Each dudu looks
+# for updates in its own system's tags. Then the Homebrew tap and the scoop bucket follow.
 on:
   push:
     tags: ["v*"]
@@ -17,6 +20,8 @@ jobs:
     env:
       # A fine-grained token with Contents: write on fontnelle/homebrew-tap only.
       TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      # The same, on fontnelle/scoop-bucket only.
+      BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,20 +36,29 @@ jobs:
           v=${GITHUB_REF_NAME#v}
           mkdir -p dist
           git archive --format=tar.gz --prefix=dudu-$v/ -o dist/dudu-$v.tar.gz HEAD
-          cd dist && sha256sum dudu-$v.tar.gz > SHA256SUMS
+          # The zip is for scoop, and dudu-setup.cmd is the installer to double-click.
+          git archive --format=zip --prefix=dudu-$v/ -o dist/dudu-$v.zip HEAD
+          git show HEAD:dudu-setup.cmd | sed 's/\r$//; s/$/\r/' > dist/dudu-setup.cmd
+          cd dist && sha256sum dudu-$v.tar.gz dudu-$v.zip dudu-setup.cmd > SHA256SUMS
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${GITHUB_REF_NAME#v}
+          # Windows first, so the macOS and Linux one ends up as the newest and the latest.
+          packaging/release-notes.sh --windows "$v" > dist/notes-windows.md
+          gh release create "win-v$v" dist/dudu-$v.tar.gz dist/dudu-$v.zip dist/dudu-setup.cmd \
+            dist/SHA256SUMS --latest=false --target "$GITHUB_SHA" \
+            --title "$(packaging/release-notes.sh --windows --title "$v")" --notes-file dist/notes-windows.md
           packaging/release-notes.sh "$v" > dist/notes.md
-          gh release create "$GITHUB_REF_NAME" dist/dudu-$v.tar.gz dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/dudu-$v.tar.gz dist/dudu-$v.zip dist/dudu-setup.cmd \
+            dist/SHA256SUMS --latest \
             --title "$(packaging/release-notes.sh --title "$v")" --notes-file dist/notes.md
       - name: Update the Homebrew tap
         if: env.TAP_TOKEN != ''
         run: |
           v=${GITHUB_REF_NAME#v}
-          sha=$(cut -d' ' -f1 dist/SHA256SUMS)
+          sha=$(awk -v f="dudu-$v.tar.gz" '$2 == f { print $1 }' dist/SHA256SUMS)
           git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/fontnelle/homebrew-tap.git" tap
           mkdir -p tap/Formula
           sed -e "s/@VERSION@/$v/g" -e "s/@SHA256@/$sha/" packaging/homebrew/dudu.rb > tap/Formula/dudu.rb
@@ -52,5 +66,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/dudu.rb
+          git commit -m "⬆️ build: dudu $v"
+          git push
+      - name: Update the scoop bucket
+        if: env.BUCKET_TOKEN != ''
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          sha=$(awk -v f="dudu-$v.zip" '$2 == f { print $1 }' dist/SHA256SUMS)
+          git clone --depth 1 "https://x-access-token:${BUCKET_TOKEN}@github.com/fontnelle/scoop-bucket.git" bucket
+          mkdir -p bucket/bucket
+          sed -e "s/@VERSION@/$v/g" -e "s/@SHA256@/$sha/" packaging/scoop/dudu.json > bucket/bucket/dudu.json
+          cd bucket
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/dudu.json
           git commit -m "⬆️ build: dudu $v"
           git push

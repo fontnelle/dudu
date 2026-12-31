@@ -135,6 +135,14 @@ write_manifest() { # <bundle>
 EOF
 }
 
+# How to install dudu on the new machine: each system has its own installer.
+restore_install_lines() {
+  echo "    # Windows (PowerShell)"
+  echo "    irm https://raw.githubusercontent.com/$DUDU_REPO/main/install.ps1 | iex"
+  echo "    # macOS, Linux"
+  echo "    curl -fsSL https://raw.githubusercontent.com/$DUDU_REPO/main/install.sh | bash"
+}
+
 # The readable part of a backup (and of its Apple Notes note), in the language of the
 # machine that made it. restore.sh reads the "## Not backed up" heading back: it stays
 # English at the start of the line, with the translation after it.
@@ -153,7 +161,7 @@ write_restore_md() { # <bundle>
     echo
     echo "## $(t "Restore on a new machine")"
     echo
-    echo "    curl -fsSL https://raw.githubusercontent.com/$DUDU_REPO/main/install.sh | bash"
+    restore_install_lines
     echo "    dudu config     # $(t "pick the same destination")"
     echo "    dudu restore --from $DUDU_BACKUP_HOST"
     if [ -s "$DUDU_REDACT_LOG" ]; then
@@ -329,6 +337,7 @@ dest_saved_dir() { # <dest> <stamp>
   case "$1" in
     local) root=$(local_root) ;;
     icloud) root=$(icloud_root) ;;
+    onedrive) root=$(onedrive_root) ;;
     gdrive) [ -z "$DUDU_RCLONE_REMOTE" ] && root=$(gdrive_root) ;;
   esac
   [ -n "$root" ] && printf '%s/%s/%s' "$root" "$DUDU_BACKUP_HOST" "$2"
@@ -338,6 +347,7 @@ dest_saved_dir() { # <dest> <stamp>
 dest_saved_where() { # <dest> <stamp>
   case "$1" in
     icloud) printf 'iCloud Drive › dudu › %s › %s' "$DUDU_BACKUP_HOST" "$2" ;;
+    onedrive) printf 'OneDrive › dudu › %s › %s' "$DUDU_BACKUP_HOST" "$2" ;;
     notes) printf 'Notes › %s › %s%s' "$NOTES_FOLDER" "$NOTES_PREFIX" "$DUDU_BACKUP_HOST" ;;
     gdrive)
       if [ -n "$DUDU_RCLONE_REMOTE" ]; then
@@ -386,6 +396,10 @@ backup_done_summary() { # <bundle> <saved count> <seconds>
       echo
       confirm "$(t "Open Notes?")" && open -a Notes
     fi
+  elif is_windows && [ -n "$first_dir" ] && [ -t 0 ] && [ -t 1 ] && [ -z "${DUDU_YES:-}" ]; then
+    echo
+    # explorer.exe returns 1 even when it opened the folder.
+    confirm "$(t "Show in Explorer?")" && { explorer.exe "$(win_path "$first_dir")" || true; }
   fi
   return 0
 }

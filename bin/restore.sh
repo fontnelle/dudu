@@ -129,6 +129,8 @@ restore_source_done() { # <bundle>
   if crossos_bundle "$1"; then
     if is_macos || [ "$(manifest_field "$1" os)" = windows ]; then
       dim "  $(t "Made on %s: what only exists there is listed before restoring" "$(os_label "$(manifest_field "$1" os)")")"
+    elif is_windows; then
+      dim "  $(t "Made on %s: Homebrew apps become winget and scoop packages, what has no equivalent is listed before restoring" "$(os_label "$(manifest_field "$1" os)")")"
     else
       dim "  $(t "Made on %s: Homebrew apps become %s and Flathub packages, what has no equivalent is listed before restoring" "$(os_label "$(manifest_field "$1" os)")" "$(linux_pm)")"
     fi
@@ -187,7 +189,7 @@ restore_compare() { # <bundle> <work dir>
   RESTORE_PLAN="$2/plan"
   RESTORE_LEFT_OUT="$2/left-out"
   : > "$RESTORE_LEFT_OUT"
-  for c in $DUDU_COLLECTORS $CROSSOS_WINDOWS_TOOLS; do
+  for c in $DUDU_COLLECTORS; do
     { [ -d "$b/$c" ] && collector_enabled "$c"; } || continue
     # A tool of another OS only (macOS defaults on Linux, winget anywhere): listed, never restored.
     if collector_applies "$c"; then
@@ -209,7 +211,7 @@ restore_compare() { # <bundle> <work dir>
   crossos_localize "$b" "$RESTORE_LEFT_OUT"
   restore_collect_now "$now" "$(echo "$RESTORE_ITEMS" | tr ' ' ',')"
   # Homebrew turned into this Linux's packages is compared with them, not with "no brew".
-  [ -d "$b/brew/linux" ] && mkdir -p "$now/brew"
+  { [ -d "$b/brew/linux" ] || [ -d "$b/brew/windows" ]; } && mkdir -p "$now/brew"
 
   # The rows come after every tool was read, the ones that match first, on one line.
   for c in $RESTORE_ITEMS; do
@@ -418,6 +420,12 @@ cmd_restore() {
 
   n=$(echo "$todo" | wc -w | tr -d ' ')
   phase "3/3" "$(t "Restoring")" "${todo// /, }"
+  if is_windows && [ -z "$DUDU_DRY_RUN" ]; then
+    case " $todo " in
+      *" winget "*|*" brew "*|*" choco "*|*" node "*|*" cargo "*|*" bun "*)
+        dim "  $(t "Some installers ask for permission in a Windows window: answer Yes there, it may open behind this one.")" ;;
+    esac
+  fi
   local failed=""
   for c in $todo; do
     title "── $c"

@@ -10,6 +10,8 @@ FIXTURE="$DUDU_ROOT/tests/fixtures/mac-bundle"
 setup() {
   load_dudu
   is_macos() { return 1; }
+  is_linux() { return 0; }
+  is_windows() { return 1; }
   dudu_os() { echo linux; }
   linux_pm() { echo apt; }
   # The repositories have git and fd-find; nothing is installed yet; no Homebrew here.
@@ -194,6 +196,8 @@ JSON
 }
 
 @test "restore of a Windows backup lists winget and scoop as Windows only" {
+  # This one runs dudu itself, without the stand-ins above: on Windows the backup is its own.
+  case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) skip "a Windows backup is native here" ;; esac
   windows_bundle
   run "$DUDU_ROOT/dudu" restore --file "$W" --dry-run -y
   [ "$status" -eq 0 ]

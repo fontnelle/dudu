@@ -2,7 +2,7 @@
 # dudu: backup and restore of your dev environment (installs, runtimes, terminal config).
 # https://github.com/fontnelle/dudu
 
-VERSION="0.5.3"
+VERSION="0.6.0"
 
 set -o pipefail
 
@@ -18,6 +18,7 @@ resolve_root() {
 }
 
 DUDU_ROOT=$(resolve_root)
+DUDU_UNAME=$(uname -s)
 
 load_libs() {
   local f
@@ -50,7 +51,7 @@ usage() {
   usage_row "dudu doctor" "$(t "Check that dudu has what it needs here")"
   usage_row "dudu update" "$(t "Update dudu itself")"
   usage_row "dudu uninstall" "$(t "Remove dudu from this computer")"
-  printf '  %s\n' "dudu completion zsh|bash|highlight"
+  printf '  %s\n' "dudu completion zsh|bash|powershell|highlight"
   usage_row "" "$(t "Print shell completion or highlighting")"
   printf '\n%s%s%s\n' "$BOLD" "$(t "Options")" "$NC"
   usage_row "--dry-run" "$(t "Show what would happen, change nothing")"
@@ -66,6 +67,7 @@ usage() {
   printf '%s %s\n' "$(t "Docs:")" "$DUDU_HOMEPAGE"
 }
 
+# shellcheck disable=SC2317,SC2329 # called by name, through menu_select
 main_header() {
   show_banner
   update_notice
@@ -163,10 +165,12 @@ main() {
     update) cmd_update "$@" ;;
     uninstall) cmd_uninstall "$@" ;;
     completion) cmd_completion "$@" ;;
-    -v|--version|version) printf 'dudu %s\n' "$VERSION" ;;
+    -v|--version|version)
+      if is_windows; then printf 'dudu %s (Windows)\n' "$VERSION"; else printf 'dudu %s\n' "$VERSION"; fi ;;
     -h|--help|help) usage ;;
     *) err "$(t "Unknown command: %s" "$cmd")"; echo; usage; exit 1 ;;
   esac
 }
 
-main "$@"
+# One line: bash reads a script as it goes, and dudu update may replace this file meanwhile.
+main "$@"; exit $?

@@ -1,11 +1,11 @@
-<p align="right"><b>macOS · Linux</b> · <a href="https://github.com/fontnelle/dudu/tree/windows">Windows</a></p>
+<p align="right"><b>macOS · Linux</b> · <a href="docs/windows.md">Windows</a></p>
 
 <div align="center">
   <h1>dudu</h1>
-  <p><b>Back up your whole dev setup in one command and put it back on a new machine in another. Packages, runtimes, dotfiles and terminal, on macOS and Linux.</b></p>
+  <p><b>Back up your whole dev setup in one command and put it back on a new machine in another. Packages, runtimes, dotfiles and terminal, on macOS, Linux and Windows.</b></p>
   <p>English · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a></p>
   <a href="https://github.com/fontnelle/dudu/stargazers"><img src="https://img.shields.io/github/stars/fontnelle/dudu?style=flat-square" alt="Stars"></a>
-  <a href="https://github.com/fontnelle/dudu/releases"><img src="https://img.shields.io/github/v/release/fontnelle/dudu?label=version&style=flat-square" alt="Version"></a>
+  <a href="https://github.com/fontnelle/dudu/releases"><img src="https://img.shields.io/github/v/release/fontnelle/dudu?filter=v*&label=version&style=flat-square" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License"></a>
   <a href="https://github.com/fontnelle/dudu/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fontnelle/dudu/ci.yml?branch=main&label=tests&style=flat-square" alt="Tests"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey?style=flat-square" alt="Platform"></a>
@@ -30,7 +30,7 @@
 
 ## Quick Start
 
-**On Windows?** dudu for Windows lives on the [`windows` branch](https://github.com/fontnelle/dudu/tree/windows), with its own installer for PowerShell.
+**On Windows?** Paste this in PowerShell: `irm https://raw.githubusercontent.com/fontnelle/dudu/main/install.ps1 | iex`. The [Windows guide](docs/windows.md) has the double-click installer, scoop and what is different there.
 
 **Install via Homebrew**
 
@@ -246,7 +246,9 @@ make check     # shellcheck + bats + translation catalogs
 make install   # link this checkout as ~/.local/bin/dudu
 ```
 
-Code must run on bash 3.2 (the macOS default): no associative arrays, no `mapfile`, no `${var,,}`, and `${VAR}` before any non-ASCII character. Messages are written in English as `t "text %s" "$value"` (or `tn` for plurals) and translated in `lib/i18n/pt-BR.sh` and `lib/i18n/es.sh`; `make check` fails when a message is missing from a catalog. CI runs the tests on macOS, bash 3.2, Ubuntu, Fedora and Arch.
+Code must run on bash 3.2 (the macOS default): no associative arrays, no `mapfile`, no `${var,,}`, and `${VAR}` before any non-ASCII character. Messages are written in English as `t "text %s" "$value"` (or `tn` for plurals) and translated in `lib/i18n/pt-BR.sh` and `lib/i18n/es.sh`; `make check` fails when a message is missing from a catalog. CI runs the tests on macOS, bash 3.2, Ubuntu, Fedora, Arch and Git Bash on Windows.
+
+One codebase serves the three systems: what is specific to one sits behind `is_macos`, `is_linux` or `is_windows` (`lib/core/platform.sh`), and `fake_windows` (`tests/helpers.bash`) runs the Windows tests on any system. A `vX.Y.Z` tag publishes that version for macOS and Linux and, as `win-vX.Y.Z`, for Windows.
 
 ## License
 

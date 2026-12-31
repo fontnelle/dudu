@@ -15,7 +15,7 @@ backup_stamp() {
 valid_stamp() { printf '%s\n' "$1" | grep -Eq "$STAMP_RE"; }
 
 sha256_file() {
-  if has shasum; then shasum -a 256 "$1" | cut -d' ' -f1; else sha256sum "$1" | cut -d' ' -f1; fi
+  if has sha256sum; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 
 # Writes <dir>/SHA256SUMS: "hash  path" for every file, sorted, paths relative to <dir>.
@@ -54,6 +54,8 @@ machine_id() {
   local raw=""
   if is_macos; then
     raw=$(ioreg -rd1 -c IOPlatformExpertDevice 2>/dev/null | sed -n 's/.*"IOPlatformUUID" = "\(.*\)"/\1/p')
+  elif is_windows; then
+    raw=$(win_reg 'HKLM\SOFTWARE\Microsoft\Cryptography' MachineGuid)
   fi
   [ -n "$raw" ] || raw=$(cat /etc/machine-id /var/lib/dbus/machine-id 2>/dev/null | head -1)
   [ -n "$raw" ] || raw=$(uname -n)
@@ -66,11 +68,12 @@ manifest_value() { # <manifest.json> <field>
 
 manifest_is_partial() { grep -q '"partial": *true' "$1" 2>/dev/null; }
 
-# Folder root of a folder-based destination (local, icloud, gdrive without rclone).
+# Folder root of a folder-based destination (local, onedrive, icloud, gdrive without rclone).
 dest_folder_root() { # <dest>
   case "$1" in
     local) local_root ;;
     icloud) icloud_root ;;
+    onedrive) onedrive_root ;;
     gdrive) [ -z "$DUDU_RCLONE_REMOTE" ] && gdrive_root ;;
     *) return 1 ;;
   esac

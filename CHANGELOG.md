@@ -1,7 +1,26 @@
 # Changelog
 
 Each release on GitHub takes its notes from here: add a `## vX.Y.Z · Title` section before tagging.
-The install commands and the changelog link are added by the release workflow.
+The install commands and the changelog link are added by the release workflow, which publishes
+the version for macOS and Linux (`vX.Y.Z`) and for Windows (`win-vX.Y.Z`). The Windows versions
+before that are in [`CHANGELOG.windows.md`](CHANGELOG.windows.md).
+
+## v0.6.0 · One dudu for every system
+
+### Added
+
+- **`dudu doctor` on macOS and Linux.** It checks the tools dudu uses, your package managers, the `dudu` command in your PATH, the terminal, where a backup password is kept, your destinations and the schedule, and says in plain words what to do about each.
+- **`dudu uninstall` on macOS and Linux.** It removes the command and the scheduled backup, asks before deleting your settings and the stored password (`--purge` does it without asking), and never touches your backups. Lines for dudu left in your shell files are listed for you to remove.
+- **OneDrive as a destination on macOS and Linux**, when there is a `~/OneDrive` folder. Windows already had it.
+
+### Changed
+
+- **The Windows edition is now part of the same dudu**, with the same version number: on Windows, 0.2.0 is followed by 0.6.0. `dudu update`, Homebrew and scoop work as before. The [Windows guide](https://github.com/fontnelle/dudu/blob/main/docs/windows.md) has what is different there.
+- **The `RESTORE.md` in each backup gives the install command of every system**, not only the one for macOS and Linux.
+
+### Fixed
+
+- **Encryption shown as off reads right in Portuguese** ("desligada", not "desligado").
 
 ## v0.5.3 · Backups from Windows
 
